@@ -3,7 +3,8 @@
 ## Product intent & audience
 
 - OVERDRIVE: original 3D browser-based arcade driving obstacle-course game; drift-focused driving on a procedural track for casual web players.
-- Pre-release; first improvement phase (vehicle handling/physics tuning) implemented; user works approval-gated, incremental changes preferred over rewrites.
+- Pre-release; user works approval-gated, incremental changes preferred over rewrites.
+- Phase 1 (vehicle handling/physics tuning) implemented and verified — typecheck and production build pass; awaiting user in-game feedback.
 
 ## Brand personality & voice
 
@@ -24,13 +25,13 @@
 - Vehicle model: 4-wheel raycast suspension, 6-speed auto gearbox, speed-sensitive steering + counter-steer detection, per-axle grip, handbrake rear-grip release, drag/downforce, delayed reverse.
 - Drift design: handbrake-based with yaw assist, slide soft-cap, hysteresis; drift must remain controllable while normal driving stays stable.
 - Key tuning architecture insight: lateral force clamp (`axleForceCap` in `VehicleController.ts`) must be raised in tandem with grip values in `src/game/config.ts` or grip increases won't land.
-- Current tuning state (post phase 1): frontGrip 17.2, rearGrip 16.8, handbrakeFrontGrip 12.6, handbrakeRearGrip 2.9, engineAccel 29, handbrakeThrottleRetain 0.62, steerTurnInRate 10.2, yawTorqueGain 12.8, yawDamping 6.4, driftYawAssist 1.45, axleForceCap mass × 14.0.
+- Current tuning state (post phase 1, reported to user): frontGrip 17.2, rearGrip 16.8, handbrakeFrontGrip 12.6, handbrakeRearGrip 2.9, engineAccel 29, handbrakeThrottleRetain 0.62, steerTurnInRate 10.2, yawTorqueGain 12.8, yawDamping 6.4, driftYawAssist 1.45, axleForceCap mass × 14.0. Changes were made only in `config.ts` and `VehicleController.ts`.
+- Main tuning dials for feel adjustments: `handbrakeRearGrip` and `driftYawAssist` (drift looseness), `yawDamping`/`yawTorqueGain` (fishtail).
 - Barrier handling: "glancing barrier" reposition/redirect safety net; fall-reset below track; reset (R) ray-probes road.
 - Lap logic: timer starts on first movement; sectors validated in order; start-line crossing via progress wrap check.
 - Builds and typechecks cleanly; dispose/cleanup handled. Bundle 2.6 MB (912 KB gz) — code-splitting deferred.
 - Supabase backend provisioned (candidate for best-lap persistence); no auth wired — keep credentials in secure storage only.
 - Debug handle `window.__OVERDRIVE__` ships in production (to remove).
-- Main tuning dials for feel adjustments: `handbrakeRearGrip` and `driftYawAssist` (drift looseness), `yawDamping`/`yawTorqueGain` (fishtail).
 
 ## Open questions & assumptions
 

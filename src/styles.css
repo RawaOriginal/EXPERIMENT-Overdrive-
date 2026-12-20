@@ -1,0 +1,356 @@
+:root {
+  --bg-glass: rgba(18, 25, 38, 0.72);
+  --border-glass: rgba(255, 255, 255, 0.14);
+  --text-main: #f6f3ed;
+  --text-muted: rgba(246, 243, 237, 0.62);
+  --accent-orange: #ff5530;
+  --accent-teal: #18d9cb;
+  --accent-gold: #ffc65c;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#app {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #163d8a;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif;
+  color: var(--text-main);
+  user-select: none;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px 24px;
+}
+
+.hud-top,
+.hud-bottom {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.hud-bottom {
+  align-items: flex-end;
+}
+
+.brand-card,
+.lap-card,
+.controls-card,
+.speed-card {
+  background: var(--bg-glass);
+  border: 1px solid var(--border-glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(10, 16, 28, 0.28);
+}
+
+/* Brand */
+.brand-card {
+  padding: 10px 16px;
+}
+
+.brand-mark {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.brand-slash {
+  display: inline-block;
+  width: 6px;
+  height: 18px;
+  background: linear-gradient(180deg, var(--accent-orange), var(--accent-gold));
+  transform: skewX(-16deg);
+  border-radius: 2px;
+}
+
+.brand-title {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  line-height: 1;
+}
+
+.brand-sub {
+  margin-top: 5px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--text-muted);
+}
+
+/* Lap Card */
+.lap-card {
+  display: flex;
+  align-items: center;
+  padding: 10px 18px;
+  gap: 16px;
+}
+
+.lap-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.lap-block .label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--text-muted);
+}
+
+.lap-block .value {
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.lap-block .value.mono {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+}
+
+.lap-block .value.best {
+  color: var(--accent-teal);
+}
+
+.lap-divider {
+  width: 1px;
+  height: 26px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* Controls Legend */
+.controls-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+}
+
+.key-cluster {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.key-row {
+  display: flex;
+  gap: 4px;
+}
+
+.key {
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: rgba(246, 243, 237, 0.85);
+  transition: background 0.08s ease, border-color 0.08s ease, transform 0.08s ease;
+}
+
+.key-wide {
+  min-width: 52px;
+}
+
+.key.active {
+  background: var(--accent-orange);
+  border-color: #ff8e75;
+  color: #fff;
+  transform: translateY(1px);
+  box-shadow: 0 0 12px rgba(255, 85, 48, 0.55);
+}
+
+.key-divider {
+  width: 1px;
+  height: 36px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.key-hints {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.hint-text {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+}
+
+/* Speedometer */
+.speed-card {
+  position: relative;
+  padding: 12px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 164px;
+}
+
+.status-pill {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%) scale(0.9);
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+
+.status-pill.active {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
+.status-pill.drift {
+  background: var(--accent-orange);
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(255, 85, 48, 0.5);
+}
+
+.status-pill.brake {
+  background: #e3293f;
+  color: #fff;
+}
+
+.status-pill.air {
+  background: var(--accent-teal);
+  color: #0e1a24;
+}
+
+.gauge-wrap {
+  position: relative;
+  width: 132px;
+  height: 118px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.speed-gauge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 132px;
+  height: 132px;
+  transform: rotate(140deg);
+}
+
+.gauge-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.12);
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+
+.gauge-progress {
+  fill: none;
+  stroke: var(--accent-teal);
+  stroke-width: 8;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px rgba(24, 217, 203, 0.45));
+}
+
+.speed-center {
+  position: relative;
+  top: 6px;
+  text-align: center;
+}
+
+.speed-num {
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.speed-unit {
+  margin-top: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--text-muted);
+}
+
+.gear-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gear-badge {
+  width: 24px;
+  height: 22px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  background: var(--accent-orange);
+  color: #fff;
+}
+
+.rpm-track {
+  flex: 1;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.rpm-fill {
+  height: 100%;
+  width: 12%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent-teal), var(--accent-gold));
+  transition: width 0.05s linear;
+}
+
+.rpm-fill.hot {
+  background: linear-gradient(90deg, var(--accent-gold), var(--accent-orange));
+}

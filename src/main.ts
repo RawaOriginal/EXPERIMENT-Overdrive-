@@ -9,9 +9,6 @@ async function bootstrap(): Promise<void> {
 
   const game = await Game.create(container);
   game.start();
-
-  // Expose lightweight debug handle for automated inspection & tuning
-  (window as unknown as Record<string, unknown>).__OVERDRIVE__ = game;
 }
 
 bootstrap().catch((err) => {

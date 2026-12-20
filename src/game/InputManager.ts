@@ -3,6 +3,7 @@ import type { InputState } from './types';
 export class InputManager {
   private readonly pressed = new Set<string>();
   private resetQueued = false;
+  private pauseQueued = false;
 
   constructor() {
     window.addEventListener('keydown', this.handleKeyDown, { passive: false });
@@ -24,6 +25,9 @@ export class InputManager {
 
     if (code === 'KeyR' && !this.pressed.has('KeyR')) {
       this.resetQueued = true;
+    }
+    if (code === 'Escape' && !this.pressed.has('Escape')) {
+      this.pauseQueued = true;
     }
 
     this.pressed.add(code);
@@ -48,6 +52,9 @@ export class InputManager {
     const resetPressed = this.resetQueued;
     this.resetQueued = false;
 
+    const pausePressed = this.pauseQueued;
+    this.pauseQueued = false;
+
     const steer = (right ? 1 : 0) - (left ? 1 : 0);
 
     return {
@@ -56,6 +63,7 @@ export class InputManager {
       steer,
       handbrake,
       resetPressed,
+      pausePressed,
       activeKeys: {
         up,
         down,

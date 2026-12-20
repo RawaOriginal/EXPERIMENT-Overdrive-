@@ -179,6 +179,10 @@ export class Hud {
     this.keyEls.reset.classList.toggle('active', input.activeKeys.reset);
   }
 
+  public setVisible(visible: boolean): void {
+    this.root.classList.toggle('hidden', !visible);
+  }
+
   public dispose(): void {
     this.root.remove();
   }

@@ -6,6 +6,7 @@ import { Environment } from './Environment';
 import { Hud } from './Hud';
 import { InputManager } from './InputManager';
 import { PhysicsWorld } from './PhysicsWorld';
+import { Screens, type ScreenPhase } from './Screens';
 import { type BuiltTrack, buildTrack } from './TrackBuilder';
 import type { InputState, LapState } from './types';
 import { VehicleController } from './VehicleController';
@@ -16,6 +17,7 @@ export class Game {
   private readonly scene: THREE.Scene;
   private readonly input: InputManager;
   private readonly hud: Hud;
+  private readonly screens: Screens;
   private readonly chaseCamera: ChaseCamera;
   private readonly environment: Environment;
   private readonly driftEffects: DriftEffects;
@@ -29,6 +31,8 @@ export class Game {
   private accumulator = 0;
   private resetCooldown = 0;
   private lastInput: InputState;
+  private phase: ScreenPhase = 'menu';
+  private awaitingFirstCrossing = true;
 
   private nearestFrameIdx = 0;
   private lapState: LapState = {
@@ -67,6 +71,13 @@ export class Game {
     this.input = new InputManager();
     this.lastInput = this.input.sample();
     this.hud = new Hud(container);
+    this.screens = new Screens(container, {
+      onPlay: () => this.startDriving(),
+      onResume: () => this.setPhase('driving'),
+      onRestart: () => this.restartRace(),
+      onQuitToMenu: () => this.quitToMenu(),
+    });
+    this.hud.setVisible(false);
     this.chaseCamera = new ChaseCamera(window.innerWidth / window.innerHeight);
     this.environment = new Environment(this.scene);
     this.driftEffects = new DriftEffects(this.scene);
@@ -96,6 +107,34 @@ export class Game {
   public start(): void {
     this.lastTimeMs = performance.now();
     this.rafId = requestAnimationFrame(this.loop);
+    this.screens.show('menu');
+  }
+
+  private startDriving(): void {
+    this.restartRace();
+    this.setPhase('driving');
+  }
+
+  private restartRace(): void {
+    this.resetToStartOrNearest(true);
+    this.lapState.lap = 1;
+    this.lapState.lastLapSec = null;
+    this.awaitingFirstCrossing = true;
+    this.setPhase('driving');
+  }
+
+  private quitToMenu(): void {
+    this.resetToStartOrNearest(true);
+    this.lapState.lap = 1;
+    this.lapState.lastLapSec = null;
+    this.awaitingFirstCrossing = true;
+    this.setPhase('menu');
+  }
+
+  private setPhase(phase: ScreenPhase): void {
+    this.phase = phase;
+    this.screens.show(phase);
+    this.hud.setVisible(phase !== 'menu');
   }
 
   private readonly handleResize = (): void => {
@@ -156,10 +195,19 @@ export class Game {
   }
 
   private updateLapTracking(dt: number): void {
-    // Timer begins cleanly once player moves or presses throttle
-    if (this.lapState.elapsedSec > 0 || this.vehicle.telemetry.speedMs > 1.2 || this.lastInput.throttle > 0) {
-      this.lapState.elapsedSec += dt;
+    // Timer counts only after the car first crosses the start line, so standing-start
+    // grid time never inflates lap 1
+    if (this.awaitingFirstCrossing) {
+      // Spawn sits just before the line (~progress 0.97); once moving, progress wraps
+      // below 0.15 the instant the car crosses start/finish — start the clock there
+      if (this.vehicle.telemetry.speedMs > 1.2 && this.lapState.progress < 0.15) {
+        this.awaitingFirstCrossing = false;
+        this.lapState.elapsedSec = 0;
+      } else {
+        return;
+      }
     }
+    this.lapState.elapsedSec += dt;
 
     const nearest = this.track.findNearestFrame(this.vehicle.position, this.nearestFrameIdx);
     this.nearestFrameIdx = nearest.index;
@@ -183,6 +231,8 @@ export class Game {
       this.lapState.lap += 1;
       this.lapState.elapsedSec = 0;
       this.highestCheckpoint = 0;
+      this.screens.showResults(this.lapState);
+      this.setPhase('results');
     }
 
     this.lapState.progress = progress;
@@ -199,6 +249,21 @@ export class Game {
 
     const input = this.input.sample();
     this.lastInput = input;
+
+    if (input.pausePressed) {
+      if (this.phase === 'driving') {
+        this.setPhase('paused');
+      } else if (this.phase === 'paused') {
+        this.setPhase('driving');
+      }
+    }
+
+    if (this.phase !== 'driving') {
+      this.hud.update({ telemetry: this.vehicle.telemetry, lap: this.lapState, input });
+      this.chaseCamera.update(0, this.vehicle.position, this.vehicle.quaternion, this.vehicle.linearVelocity, this.vehicle.telemetry, this.track.frames[this.nearestFrameIdx]?.position.y ?? this.vehicle.position.y);
+      this.renderer.render(this.scene, this.chaseCamera.camera);
+      return;
+    }
 
     if (this.resetCooldown > 0) {
       this.resetCooldown = Math.max(0, this.resetCooldown - frameDt);
@@ -279,6 +344,7 @@ export class Game {
     }
     window.removeEventListener('resize', this.handleResize);
     this.input.dispose();
+    this.screens.dispose();
     this.hud.dispose();
     this.physics.dispose();
     this.renderer.dispose();

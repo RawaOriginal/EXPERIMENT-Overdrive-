@@ -470,19 +470,22 @@ export class VehicleController {
       );
 
       // 6. Per-axle lateral grip (Space handbrake frees rear axle while front bites!)
-      const frontGrip = input.handbrake ? VEHICLE_CONFIG.handbrakeFrontGrip : VEHICLE_CONFIG.frontGrip;
-      const rearGrip = input.handbrake ? VEHICLE_CONFIG.handbrakeRearGrip : VEHICLE_CONFIG.rearGrip;
+      const speedGrip = 1 + speedRatio * VEHICLE_CONFIG.highSpeedGripBoost;
+      const frontGrip =
+        (input.handbrake ? VEHICLE_CONFIG.handbrakeFrontGrip : VEHICLE_CONFIG.frontGrip) * speedGrip;
+      const rearGrip =
+        (input.handbrake ? VEHICLE_CONFIG.handbrakeRearGrip : VEHICLE_CONFIG.rearGrip) * speedGrip;
 
       // Soft-cap extreme rear slip so drifting feels heroic and controllable instead of spinning out
       const absSlip = Math.abs(slipAngle);
       const effectiveRearGrip =
         input.handbrake && absSlip > VEHICLE_CONFIG.driftStabilizeSlip
-          ? THREE.MathUtils.lerp(rearGrip, VEHICLE_CONFIG.rearGrip * 0.72, (absSlip - VEHICLE_CONFIG.driftStabilizeSlip) * 1.8)
+          ? THREE.MathUtils.lerp(rearGrip, rearGrip * 0.72, (absSlip - VEHICLE_CONFIG.driftStabilizeSlip) * 1.8)
           : rearGrip;
 
-      // Headroom raised alongside the grip increase so stronger cornering grip
-      // is actually felt at moderate slip instead of saturating this clamp
-      const axleForceCap = mass * 14.0 * dt;
+      // Stability guard only — must sit above the grip coefficients' output so
+      // cornering force is governed by slip-proportional grip, not this clamp
+      const axleForceCap = mass * 16.5 * dt;
 
       // Front axle world point
       this.tmpAxlePoint.set(0, -0.05, -1.36).applyQuaternion(quat).add(pos);

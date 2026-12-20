@@ -4,6 +4,7 @@ export interface InputState {
   steer: number; // -1 (left) .. +1 (right)
   handbrake: boolean;
   resetPressed: boolean;
+  pausePressed: boolean;
   activeKeys: {
     up: boolean;
     down: boolean;

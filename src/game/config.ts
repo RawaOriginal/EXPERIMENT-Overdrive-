@@ -105,26 +105,30 @@ export const VEHICLE_CONFIG = {
 
   // Steering & speed-dependent sensitivity
   maxSteerLowSpeed: 0.64, // rad (~36.5 deg) nimble in tight turns
-  maxSteerHighSpeed: 0.19, // rad (~11 deg) rock-solid at top speed
+  maxSteerHighSpeed: 0.21, // rad (~12 deg) keeps highway sweepers controllable
   steerTurnInRate: 10.2, // quicker, more decisive turn-in for predictable corner entry
   steerCounterRate: 14.5, // snappy counter-steering to catch drifts naturally
   steerReturnRate: 12.2,
 
-  // Per-axle lateral grip (acceleration multiplier) — raised so the car plants
-  // and holds corners; handbrake still releases the rear by a wide margin
-  frontGrip: 17.2,
-  rearGrip: 16.8,
-  // Handbrake (Space) shifts balance sharply forward so tail swings cleanly!
-  handbrakeFrontGrip: 12.6,
-  handbrakeRearGrip: 2.9,
+  // Per-axle lateral grip (acceleration multiplier) — coefficients sit BELOW the
+  // axle force cap so cornering force builds progressively with slip instead of
+  // slamming into the clamp; rear biased over front to resist fishtailing
+  frontGrip: 9.8,
+  rearGrip: 10.6,
+  // Handbrake (Space) genuinely frees the rear axle (1.7 vs 10.6) so slides rotate
+  handbrakeFrontGrip: 8.6,
+  handbrakeRearGrip: 1.7,
+  // Aero-load grip bonus scaling with speed so fast sweepers hold without
+  // affecting low-speed nimbleness
+  highSpeedGripBoost: 0.32,
   handbrakeDecel: 6.2,
   handbrakeThrottleRetain: 0.62, // keeps drift momentum alive when holding W + Space
 
   // Smooth torque-driven arcade yaw authority (no robotic velocity snapping)
   turnYawRateLow: 2.25,
-  turnYawRateHigh: 0.88,
+  turnYawRateHigh: 0.98, // enough authority to hold long sweepers without full lock
   yawTorqueGain: 12.8, // softer yaw punch so steering tracks the target rate instead of overshooting
-  yawDamping: 6.4, // higher settle damping kills fishtail oscillation
+  yawDamping: 7.4, // higher settle damping kills fishtail oscillation
   driftYawAssist: 1.45, // slightly trimmed so handbrake slides rotate without over-rotating
   driftCounterAssist: 1.9,
   driftStabilizeSlip: 0.82, // max slip angle (rad) soft-cap so slides feel heroic, not spinouts

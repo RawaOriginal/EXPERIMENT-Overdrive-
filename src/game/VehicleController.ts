@@ -480,7 +480,9 @@ export class VehicleController {
           ? THREE.MathUtils.lerp(rearGrip, VEHICLE_CONFIG.rearGrip * 0.72, (absSlip - VEHICLE_CONFIG.driftStabilizeSlip) * 1.8)
           : rearGrip;
 
-      const axleForceCap = mass * 11.5 * dt;
+      // Headroom raised alongside the grip increase so stronger cornering grip
+      // is actually felt at moderate slip instead of saturating this clamp
+      const axleForceCap = mass * 14.0 * dt;
 
       // Front axle world point
       this.tmpAxlePoint.set(0, -0.05, -1.36).applyQuaternion(quat).add(pos);

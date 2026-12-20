@@ -93,7 +93,7 @@ export const VEHICLE_CONFIG = {
   // Hybrid arcade driving curve (6-speed rally gearing)
   maxForwardSpeed: 56.0, // ~201 km/h
   maxReverseSpeed: 16.0, // ~58 km/h
-  engineAccel: 32.0, // strong launch pull scaled by gear torque curve
+  engineAccel: 29.0, // strong launch pull scaled by gear torque curve (kept below lateral grip ceiling so hard launches don't break traction)
   brakeDecel: 27.5, // believable progressive braking without instant freeze
   reverseAccel: 17.0,
   reverseEngageDelay: 0.14, // brief stop pause before shifting from brake to reverse
@@ -106,25 +106,26 @@ export const VEHICLE_CONFIG = {
   // Steering & speed-dependent sensitivity
   maxSteerLowSpeed: 0.64, // rad (~36.5 deg) nimble in tight turns
   maxSteerHighSpeed: 0.19, // rad (~11 deg) rock-solid at top speed
-  steerTurnInRate: 8.8,
+  steerTurnInRate: 10.2, // quicker, more decisive turn-in for predictable corner entry
   steerCounterRate: 14.5, // snappy counter-steering to catch drifts naturally
   steerReturnRate: 12.2,
 
-  // Per-axle lateral grip (acceleration multiplier)
-  frontGrip: 14.2,
-  rearGrip: 13.8,
+  // Per-axle lateral grip (acceleration multiplier) — raised so the car plants
+  // and holds corners; handbrake still releases the rear by a wide margin
+  frontGrip: 17.2,
+  rearGrip: 16.8,
   // Handbrake (Space) shifts balance sharply forward so tail swings cleanly!
-  handbrakeFrontGrip: 11.4,
-  handbrakeRearGrip: 2.35,
+  handbrakeFrontGrip: 12.6,
+  handbrakeRearGrip: 2.9,
   handbrakeDecel: 6.2,
-  handbrakeThrottleRetain: 0.58, // keeps drift momentum alive when holding W + Space
+  handbrakeThrottleRetain: 0.62, // keeps drift momentum alive when holding W + Space
 
   // Smooth torque-driven arcade yaw authority (no robotic velocity snapping)
   turnYawRateLow: 2.25,
   turnYawRateHigh: 0.88,
-  yawTorqueGain: 14.5,
-  yawDamping: 5.4,
-  driftYawAssist: 1.55,
+  yawTorqueGain: 12.8, // softer yaw punch so steering tracks the target rate instead of overshooting
+  yawDamping: 6.4, // higher settle damping kills fishtail oscillation
+  driftYawAssist: 1.45, // slightly trimmed so handbrake slides rotate without over-rotating
   driftCounterAssist: 1.9,
   driftStabilizeSlip: 0.82, // max slip angle (rad) soft-cap so slides feel heroic, not spinouts
 
